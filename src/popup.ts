@@ -71,6 +71,8 @@ type PopupState = {
   guide?: GuideState | null;
 };
 
+let popupOpenedSent = false;
+
 async function render() {
   err('');
   const state = await send<PopupState>({ type: 'getState' });
@@ -94,6 +96,8 @@ async function render() {
     return renderSignedOut();
   }
   if (!state.hasToken) return renderSignedOut();
+  // T24b: one activity ping per popup open (fire and forget); re-renders after actions do not ping again.
+  if (!popupOpenedSent) { popupOpenedSent = true; void send({ type: 'popupOpened' }); }
   return renderMain(state.user, state.postSignup);
 }
 
@@ -494,7 +498,7 @@ async function renderMain(user: StoredUser | null, postSignup = false) {
   const hostname = hostnameOf(url);
   const injectable = /^https?:/.test(url);
 
-  const who = user ? esc(user.displayName || user.email || 'Signed in') : 'Signed in';
+  const who = user ? esc(user.displayName || user.email || t('signedIn')) : esc(t('signedIn'));
   // Workspace switcher: only for accounts in more than one workspace. With exactly one there is
   // nothing to choose, so nothing about workspaces is shown at all.
   const workspaces = user?.workspaces ?? [];
@@ -505,7 +509,7 @@ async function renderMain(user: StoredUser | null, postSignup = false) {
     '';
   const workspaceSwitcherHtml = hasMultipleWorkspaces ? `
     <div class="ws">
-      <label for="switch-ws-select">Workspace</label>
+      <label for="switch-ws-select">${esc(t('workspace'))}</label>
       <select id="switch-ws-select">
         ${workspaces.map((w) => `<option value="${esc(w.workspaceId)}"${w.workspaceId === currentWorkspaceId ? ' selected' : ''}>${esc(workspaceLabel(w))}</option>`).join('')}
       </select>
@@ -553,18 +557,18 @@ async function renderMain(user: StoredUser | null, postSignup = false) {
         wsSelect.disabled = false;
         wsSelect.removeAttribute('aria-busy');
         wsSelect.value = currentWorkspaceId;
-        err(res.error || 'Could not switch workspace.');
+        err(res.error || t('switchWorkspaceFailed'));
       }
     };
   };
 
   if (!injectable) {
     setView(`
-      <div class="bar"><span class="who">${who}</span><a id="signout">Sign out</a></div>
+      <div class="bar"><span class="who" dir="auto">${who}</span><a id="signout">${esc(t('signOut'))}</a></div>
       ${workspaceSwitcherHtml}
       ${extrasHtml()}
       ${postSignupHtml}
-      <div class="note spaced">Open a normal web page (http/https) to activate ${PRODUCT} here.</div>`);
+      <div class="note spaced">${esc(t('openWebPage', { product: PRODUCT }))}</div>`);
     (document.getElementById('signout') as HTMLElement).onclick = signOut;
     bindWorkspaceSwitcher();
     bindExtras();
@@ -595,14 +599,12 @@ async function renderMain(user: StoredUser | null, postSignup = false) {
   // The hint under the picker says why a project is (or is not) preselected.
   type Choice = ProjectChoice | { key: string; source: 'created' };
   const hints: Record<Choice['source'], { text: string; tone: 'ok' | 'muted' }> = {
-    matched: { text: 'Matches this site’s URL.', tone: 'ok' },
-    created: { text: 'Created for this site.', tone: 'ok' },
-    remembered: { text: 'Last used on this site.', tone: 'muted' },
-    ambiguous: { text: 'Several projects use this site’s URL. Pick one.', tone: 'muted' },
+    matched: { text: t('hintMatched'), tone: 'ok' },
+    created: { text: t('hintCreated'), tone: 'ok' },
+    remembered: { text: t('hintRemembered'), tone: 'muted' },
+    ambiguous: { text: t('hintAmbiguous'), tone: 'muted' },
     none: {
-      text: isAdmin
-        ? 'No project in this workspace uses this site’s URL. Pick one, or add a project for it.'
-        : 'No project in this workspace uses this site’s URL. Pick one from the list.',
+      text: isAdmin ? t('hintNoneAdmin') : t('hintNone'),
       tone: 'muted',
     },
   };
@@ -615,8 +617,8 @@ async function renderMain(user: StoredUser | null, postSignup = false) {
   // popup used to say "Switch to selected project" even when that project was already active.
   const activeKey = tabState.active ? (tabState.remembered?.project || '') : '';
   const projectLabel = (key: string) => projects.find((p) => p.key === key)?.name || key;
-  const toggleLabel = (selected: string) => !tabState.active ? 'Activate on this tab'
-    : (selected && selected === activeKey ? 'Reload PinSay on this tab' : 'Switch to selected project');
+  const toggleLabel = (selected: string) => !tabState.active ? t('activateTab')
+    : (selected && selected === activeKey ? t('reloadTab') : t('switchProject'));
   // Environments for "+ Add project", loaded the first time the form opens.
   let environments: ExtEnvironment[] | null = null;
 
@@ -656,7 +658,7 @@ async function renderMain(user: StoredUser | null, postSignup = false) {
     }
 
     setView(`
-      <div class="bar"><span class="who">${who}</span><a id="signout">Sign out</a></div>
+      <div class="bar"><span class="who" dir="auto">${who}</span><a id="signout">${esc(t('signOut'))}</a></div>
       ${workspaceSwitcherHtml}
       <div id="guide-wrap">${guideHtml}</div>
       ${extrasHtml()}
@@ -665,27 +667,27 @@ async function renderMain(user: StoredUser | null, postSignup = false) {
       ${showUnclaimed ? `<div class="note" id="u-note">${esc(t('unclaimedNoteMember'))}</div>
         <button class="secondary" id="u-leave">${esc(t('unclaimedLeave'))}</button>` : ''}
       ${hasProjects
-        ? `<label for="project">Project</label>
+        ? `<label for="project">${esc(t('project'))}</label>
            <select id="project" aria-describedby="project-hint">${opts}</select>
            <div class="hint" id="project-hint" data-tone="${hint.tone}">${esc(hint.text)}</div>`
-        : (listed.error ? '' : `<div class="note" style="margin-top:8px;">${isAdmin ? 'No projects yet — add one below.' : 'No projects available. Ask your workspace admin to create one.'}</div>`)}
+        : (listed.error ? '' : `<div class="note" style="margin-top:8px;">${isAdmin ? esc(t('noProjectsAdmin')) : esc(t('noProjects'))}</div>`)}
       ${isAdmin ? `
         <a id="add-toggle" href="#" role="button" style="display:inline-block;margin:8px 0;cursor:pointer;" aria-expanded="false" aria-controls="add-form">+ ${esc(t('addAsNewProject', { workspace: user?.tenantName || t('yourWorkspace') }))}</a>
         <div id="add-form" hidden>
-          <label for="new-name">Project name</label>
+          <label for="new-name">${esc(t('projectName'))}</label>
           <input id="new-name" value="${esc(siteName(hostname))}" autocomplete="off" />
           <div id="new-env-field" hidden>
-            <label for="new-env">Environment of this site</label>
+            <label for="new-env">${esc(t('siteEnvironment'))}</label>
             <select id="new-env"></select>
           </div>
-          <div class="note">${esc(origin)} is saved as the project's URL, so the project is picked here next time.</div>
-          <button class="primary" id="create">Create project</button>
+          <div class="note">${esc(t('originSaved', { origin }))}</div>
+          <button class="primary" id="create">${esc(t('createProject'))}</button>
         </div>` : ''}
-      ${tabState.active && tabState.remembered ? `<div class="hint" data-tone="ok" id="active-state">Active on this tab: <b>${esc(projectLabel(tabState.remembered.project))}</b></div>` : ''}
+      ${tabState.active && tabState.remembered ? `<div class="hint" data-tone="ok" id="active-state">${esc(t('activeOnTab'))} <b>${esc(projectLabel(tabState.remembered.project))}</b></div>` : ''}
       <button class="primary" id="toggle"${!hasProjects ? ' disabled' : ''}>${esc(toggleLabel(selectedKey))}</button>
-      ${tabState.active ? `<button class="danger" id="deactivate" style="margin-top:6px;">Deactivate on this tab</button>` : ''}
-      ${needsPermissionPrompt ? `<div class="note">Your browser will ask you to confirm access to this site — click "Allow" to continue.</div>` : ''}
-      <div class="note">Activating reloads this tab once, then injects the ${PRODUCT} widget. Switch environment inside the widget (Comments panel).</div>`);
+      ${tabState.active ? `<button class="danger" id="deactivate" style="margin-top:6px;">${esc(t('deactivateTab'))}</button>` : ''}
+      ${needsPermissionPrompt ? `<div class="note">${esc(t('permissionNote'))}</div>` : ''}
+      <div class="note">${esc(t('activateNote', { product: PRODUCT }))}</div>`);
 
     (document.getElementById('signout') as HTMLElement).onclick = signOut;
     bindWorkspaceSwitcher();
@@ -743,14 +745,14 @@ async function renderMain(user: StoredUser | null, postSignup = false) {
       if (createBtn) createBtn.onclick = async () => {
         err('');
         const name = (document.getElementById('new-name') as HTMLInputElement).value.trim();
-        if (!name) return err('Enter a project name.');
+        if (!name) return err(t('enterProjectName'));
         const envValue = envField && !envField.hidden && envSelect ? Number(envSelect.value) : NaN;
         const appEnvironmentId = Number.isInteger(envValue) && envValue > 0 ? envValue : null;
         createBtn.disabled = true;
         const res = await send<{ ok: boolean; project?: ExtProject; error?: string }>({
           type: 'createProject', name, appUrl: origin, appEnvironmentId, takenKeys: projects.map((p) => p.key),
         });
-        if (!res.ok || !res.project) { createBtn.disabled = false; return err(res.error || 'Could not create project.'); }
+        if (!res.ok || !res.project) { createBtn.disabled = false; return err(res.error || t('createProjectFailed')); }
         if (!projects.some((p) => p.key === res.project!.key)) projects.push(res.project);
         createdKey = res.project.key; // preselect the newly created project
         draw();
@@ -764,9 +766,9 @@ async function renderMain(user: StoredUser | null, postSignup = false) {
       err('');
       const project = (document.getElementById('project') as HTMLSelectElement | null)?.value || '';
       const environment = env; // initial default; the viewer switches environment inside the widget
-      if (!project) return err('Pick a project first.');
-      if (!projects.some((p) => p.key === project)) return err('Pick a project from your list.');
-      if (!origin) return err('Could not determine this site\'s origin.');
+      if (!project) return err(t('pickProjectFirst'));
+      if (!projects.some((p) => p.key === project)) return err(t('pickProjectFromList'));
+      if (!origin) return err(t('noOrigin'));
       // Must run right here, synchronously in this click handler — chrome.permissions.request only
       // honors a direct user gesture; proxying it through a message to the background loses that.
       // Persists once granted, so this only prompts the first time PinSay activates on this site.
@@ -779,9 +781,9 @@ async function renderMain(user: StoredUser | null, postSignup = false) {
       const staged = send({ type: 'stageActivation', tabId: tab!.id!, hostname, origin, project, environment });
       const granted = await chrome.permissions.request({ origins: [`${origin}/*`] });
       await staged;
-      if (!granted) return err('PinSay needs access to this site to activate here — click Activate again to allow it.');
+      if (!granted) return err(t('needAccess'));
       const res = await send<{ ok: boolean; error?: string }>({ type: 'activate', tabId: tab!.id!, hostname, origin, project, environment });
-      if (!res.ok) return err(res.error || 'Could not activate.'); // e.g. extension disabled on this plan
+      if (!res.ok) return err(res.error || t('activateFailed')); // e.g. extension disabled on this plan
       if (postSignup) await send({ type: 'clearPostSignup' });
       window.close();
     };

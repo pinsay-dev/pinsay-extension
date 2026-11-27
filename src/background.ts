@@ -15,6 +15,7 @@ import { uploadForm } from './upload-form';
 import { tokenExpired } from './session';
 import { earlyCaptureMatches, sameMatches } from './early-match';
 import { armUnclaimed, unclaimedLoad } from './unclaimed';
+import { ACTIVITY_KEY, shouldPing } from './activity';
 
 // ---- token / prefs -------------------------------------------------------
 // An expired token ends the session here (see session.ts): nothing may keep sending it.
@@ -145,6 +146,27 @@ function projectUrls(p: any): string[] {
   }
   if (typeof p?.appUrl === 'string' && p.appUrl) out.push(p.appUrl);
   return [...new Set(out)];
+}
+
+// T24b: tells the API the signed-in member is using PinSay (cancels pending reminder emails). Throttled to one per 10 min;
+// raw fetch on purpose: a failed ping (401, 403, 429, network) never clears the session and is never surfaced.
+async function noteActivity(): Promise<void> {
+  try {
+    const token = await getToken();
+    if (!token) return;
+    const now = Date.now();
+    const stored = await chrome.storage.local.get(ACTIVITY_KEY);
+    if (!shouldPing(stored?.[ACTIVITY_KEY] as number | undefined, now)) return;
+    await chrome.storage.local.set({ [ACTIVITY_KEY]: now });
+    const server = await getServer();
+    await fetch(server + '/api/me/activity', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ surface: 'extension' }),
+    }).catch(() => undefined);
+  } catch {
+    /* ignore */
+  }
 }
 
 // Authenticated call to the PinSay server from the background (the ONLY place that holds the JWT).
@@ -940,7 +962,12 @@ chrome.runtime.onMessage.addListener((msg: BgRequest | ProxyRequest, sender, sen
           .map((e: any) => ({ id: e.id, name: String(e.name || '') }));
         return { ok: true, environments };
       }
+      case 'popupOpened': {
+        void noteActivity();
+        return { ok: true };
+      }
       case 'activate': {
+        void noteActivity();
         // Super-admin guard, host-permission check, entitlement gate (/api/extension/activate) and the
         // injection itself live in runActivation so the permissions.onAdded path shares them.
         return runActivation({ tabId: m.tabId, hostname: m.hostname, origin: m.origin, project: m.project, environment: m.environment });

@@ -28,3 +28,10 @@ test('langFor picks Arabic for ar-*', () => {
   assert.equal(langFor('en-US'), 'en');
   assert.equal(langFor(undefined), 'en');
 });
+
+test('popup signed-in view: Arabic button label and guide agree', () => {
+  assert.equal(translate('ar', 'activateTab'), 'تفعيل على هذا التبويب');
+  assert.equal(translate('en', 'activateTab'), 'Activate on this tab');
+  assert.ok(translate('ar', 'guideActivate').includes(translate('ar', 'activateTab')));
+  assert.ok(translate('ar', 'activateNote', { product: 'PinSay' }).includes('PinSay'));
+});

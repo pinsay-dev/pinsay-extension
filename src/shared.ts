@@ -108,7 +108,8 @@ export type BgRequest =
   | { type: 'extFirstWorkspace'; name?: string }
   | { type: 'clearPostSignup' }
   | { type: 'guideStart'; guide: GuideState }
-  | { type: 'guideDismiss' };
+  | { type: 'guideDismiss' }
+  | { type: 'popupOpened' };
 
 // page (MAIN world, via content bridge) -> background: proxied API traffic
 export type ProxyRequest =
