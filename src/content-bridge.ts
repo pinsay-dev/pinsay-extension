@@ -5,7 +5,7 @@
 // Security: only accept messages that come from THIS window (e.source === window)
 // and from THIS origin (e.origin === location.origin). Cross-origin sibling iframes
 // cannot trigger the bridge. Responses are sent with an explicit targetOrigin so
-// they are never visible to cross-origin frames (fix for review 6.1).
+// they are never visible to cross-origin frames.
 //
 // Idempotency guard: the background re-injects this bridge on every load of an active tab,
 // and an SPA can fire more than one 'complete' for the SAME document — without this guard each
