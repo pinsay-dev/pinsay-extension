@@ -701,7 +701,7 @@ async function handleProxy(msg: Exclude<ProxyRequest, { kind: 'capture' }>): Pro
 // Real-pixel screenshot for the widget (SPEC 33). Only for the top frame of the tab that asked, only while that tab is
 // the active tab of its window (captureVisibleTab captures whatever tab is visible), and only on a site the extension
 // is enabled for. Needs activeTab or <all_urls> at runtime; without it Chrome throws and the widget falls back to
-// snapdom (see company/work/2026-10-13-bug-capture/PLAN.md, Q-L2).
+// snapdom.
 async function handleCapture(sender: chrome.runtime.MessageSender): Promise<ProxyResponse> {
   const fail: ProxyResponse = { ok: false, status: 0, body: '', contentType: null };
   const tab = sender.tab;

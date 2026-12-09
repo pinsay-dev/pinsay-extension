@@ -9,8 +9,8 @@ way to *carry it anywhere*.
 Install: [Chrome Web Store](https://chromewebstore.google.com/detail/mbigbdbfinpebboelnjfahidmcmepoek) ·
 [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/pinsay/) · docs at [pinsay.dev/docs](https://pinsay.dev/docs/).
 
-This repository is a **read-only mirror** of the extension's folder in PinSay's main (private) repository,
-updated at each extension release. Licence: [MIT](LICENSE). Security reports: [SECURITY.md](SECURITY.md).
+This repository is the home of the PinSay browser extension: development, issues and releases happen here.
+Licence: [MIT](LICENSE). Security reports: [SECURITY.md](SECURITY.md).
 
 ## Permissions and why
 
@@ -100,11 +100,10 @@ in your app's code instead).
 
 ## Build from source
 
-Before building, fetch the screenshot library PinSay serves (snapdom v2.12.9, MIT). Node 22 or later.
+`vendor-src/snapdom.js` (snapdom v2.12.9, MIT) is committed. Node 22 or later.
 
 ```bash
-mkdir -p vendor-src && curl -fsSL -o vendor-src/snapdom.js https://app.pinsay.dev/vendor/snapdom.js
-npm ci && npm run typecheck && npm test   # the two pinsay.dev changelog-page tests are skipped here
+npm ci && npm run typecheck && npm test
 npm run build                     # Chrome → dist/ (same as: node build.mjs --target chrome)
 node build.mjs --target edge      # → dist-edge/
 node build.mjs --target firefox   # → dist-firefox/
@@ -124,8 +123,7 @@ widget currently falls back to its own login modal).
 
 ## Contributing
 
-This repository is a mirror: changes are made in PinSay's main repository and pushed here at each release, so
-pull requests can't be merged directly. Found a bug or have an idea? Email support@pinsay.dev.
+Found a bug or have an idea? Open an issue or a pull request here, or email support@pinsay.dev.
 
 ## License
 

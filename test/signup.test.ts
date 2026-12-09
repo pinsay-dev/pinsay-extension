@@ -81,7 +81,7 @@ test('freshAuthOutcome keeps a known outcome once and drops the rest', () => {
 });
 
 test('throttledBackToCode matches the pending address, ignoring case and spaces', () => {
-  assert.equal(throttledBackToCode({ email: 'Moamen@Example.com' }, ' moamen@example.com '), true);
+  assert.equal(throttledBackToCode({ email: 'Malik@Example.com' }, ' malik@example.com '), true);
   assert.equal(throttledBackToCode({ email: 'a@example.com' }, 'b@example.com'), false);
   assert.equal(throttledBackToCode(null, 'a@example.com'), false);
 });

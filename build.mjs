@@ -1,5 +1,5 @@
 // Bundles the extension's TS entry points into dist/ and copies static assets.
-// Mirrors web-component/build.mjs (esbuild, no runtime deps).
+// esbuild, no runtime deps.
 import * as esbuild from 'esbuild';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -18,18 +18,9 @@ if (!Object.hasOwn(TARGETS, TARGET)) {
 }
 const { dir: OUT_DIR, store: STORE, esbuildTarget } = TARGETS[TARGET];
 const OUT = resolve(here, OUT_DIR);
-// widget.js/widget.css load LIVE from the server (see src/inject-main.ts) — a plain page-context
-// <script src>/<link>, same as the non-extension embed, not extension-privileged code. Only snapdom
-// (screenshot capture, changes rarely) stays bundled from the API's wwwroot.
-const WWWROOT = resolve(here, '..', 'API', 'wwwroot');
-// The source archive (AMO review) and the public repo have no API folder: they use vendor-src/snapdom.js
-// (in the public repo, fetched once from the server; see README § Build from source).
-const SNAPDOM = [resolve(WWWROOT, 'vendor', 'snapdom.js'), resolve(here, 'vendor-src', 'snapdom.js')].find(existsSync);
-if (!SNAPDOM) {
-  console.error(
-    '✗ vendor-src/snapdom.js is missing (the screenshot library). Fetch it once:\n' +
-      '  mkdir -p vendor-src && curl -fsSL -o vendor-src/snapdom.js https://app.pinsay.dev/vendor/snapdom.js',
-  );
+const SNAPDOM = resolve(here, 'vendor-src', 'snapdom.js');
+if (!existsSync(SNAPDOM)) {
+  console.error('✗ vendor-src/snapdom.js is missing (the screenshot library, committed in this repo).');
   process.exit(1);
 }
 

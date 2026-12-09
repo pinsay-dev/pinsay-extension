@@ -31,7 +31,7 @@ try {
   run('git', ['archive', '--format=zip', '-o', tarPath, 'HEAD', '--', '.', ':!*.zip']);
   const extra = resolve(tmp, 'extra');
   mkdirSync(resolve(extra, 'vendor-src'), { recursive: true });
-  copyFileSync(resolve(root, '..', 'API', 'wwwroot', 'vendor', 'snapdom.js'), resolve(extra, 'vendor-src', 'snapdom.js'));
+  copyFileSync(resolve(root, 'vendor-src', 'snapdom.js'), resolve(extra, 'vendor-src', 'snapdom.js'));
   writeFileSync(resolve(extra, 'SOURCE-BUILD.md'), `# Building PinSay ${version} from source
 
 Requirements: Node >= 22 and npm.

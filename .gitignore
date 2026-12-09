@@ -7,5 +7,3 @@ dist-firefox/
 pinsay-ext-*.zip
 pinsay-extension-*.zip
 
-# snapdom fetched for a standalone build (see README § Build from source)
-vendor-src/
