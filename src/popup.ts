@@ -96,7 +96,7 @@ async function render() {
     return renderSignedOut();
   }
   if (!state.hasToken) return renderSignedOut();
-  // T24b: one activity ping per popup open (fire and forget); re-renders after actions do not ping again.
+  // One activity ping per popup open (fire and forget); re-renders after actions do not ping again.
   if (!popupOpenedSent) { popupOpenedSent = true; void send({ type: 'popupOpened' }); }
   return renderMain(state.user, state.postSignup);
 }
@@ -280,7 +280,7 @@ async function renderCheckEmail(email: string, sentAt: number, flow: 'sign-in' |
   pollTimer = setInterval(poll, 3000);
 
   // The answer is handled as soon as it comes. No site-access prompt here: in Chrome it takes focus and closes the
-  // popup before the answer can be shown (DIAGNOSIS 2026-10-25, root cause A). Access is asked by Activate instead.
+  // popup before the answer can be shown. Access is asked by Activate instead.
   const onConfirm = async () => {
     err('');
     const code = (document.getElementById('code') as HTMLInputElement).value.trim();
@@ -634,7 +634,7 @@ async function renderMain(user: StoredUser | null, postSignup = false) {
       : isQuickAccess
         ? (projects[0] ? { key: projects[0].key, source: 'matched' } : { key: '', source: 'none' })
         : chooseProject(projects, url, remembered);
-    // While a guide is active, nothing is preselected: the user picks (D6). A project created here still counts.
+    // While a guide is active, nothing is preselected: the user picks. A project created here still counts.
     const selectedKey = guideState && choice.source !== 'created' ? pickedKey : choice.key;
     const hint = hints[choice.source];
     const showUnclaimed = choice.source === 'none' && unclaimedEligible(url);

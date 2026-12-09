@@ -7,7 +7,7 @@ export function injectMain(cfg: {
   server: string;
   project: string;
   environment: string;
-  /** Display name plus opaque id / admin / quick-access flags — email and role name are omitted (PII, fix 1.3). */
+  /** Display name plus opaque id / admin / quick-access flags — email and role name are omitted (PII). */
   displayName?: string;
   userId?: string;
   isAdmin?: boolean;
@@ -18,7 +18,7 @@ export function injectMain(cfg: {
   /** Signed-out visitor on a visitor-enabled site: no proxy token, no user; the widget's own visitor UI runs. */
   visitor?: boolean;
   visitorEntry?: 'leave' | 'track';
-  /** Universal capture on a site with no project (T11): no token, no user. */
+  /** Universal capture on a site with no project: no token, no user. */
   unclaimed?: boolean;
 }): void {
   const w = window as unknown as Record<string, unknown>;
@@ -108,7 +108,7 @@ export function injectMain(cfg: {
     project: cfg.project,
     environment: cfg.environment,
     token: cfg.visitor || cfg.unclaimed ? undefined : PROXY_TOKEN,
-    // Only expose the display name — email and roleName are PII and not needed by the widget (1.3).
+    // Only expose the display name — email and roleName are PII and not needed by the widget.
     user: !cfg.visitor && !cfg.unclaimed && (cfg.displayName || cfg.userId)
       ? { displayName: cfg.displayName, id: cfg.userId, isAdmin: !!cfg.isAdmin, isQuickAccess: !!cfg.isQuickAccess }
       : undefined,
@@ -138,7 +138,7 @@ export function injectMain(cfg: {
   // definition (from widget.js) persists on the window, so re-adding the host is cheap.
   //
   // The extension's widget always wins over one the page embeds itself (a site that ships the
-  // PinSay snippet, like bassitedu.com): that element mounted before this ran, never saw
+  // PinSay snippet, like a site that already has the snippet): that element mounted before this ran, never saw
   // __PINSAY_CONFIG__, and keeps its own project and sign-in. Remove page-owned hosts and mount
   // ours, marked with data-pinsay-ext so it is never mistaken for the page's.
   const EXT_ATTR = 'data-pinsay-ext';

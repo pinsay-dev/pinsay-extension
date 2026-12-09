@@ -23,7 +23,7 @@ export function guideActive(g: GuideState | null | undefined, now: number): g is
 
 export type GuideStepState = 'done' | 'current' | 'todo';
 
-/** D6/AC20: Choose counts only an explicit pick in this popup (never a preselection), or a tab already running the project. */
+/** Choose counts only an explicit pick in this popup (never a preselection), or a tab already running the project. */
 export function guideProgress(g: GuideState, pickedKey: string, activeProject: string | null): { choose: GuideStepState; activate: GuideStepState; comment: boolean } {
   const activated = !!activeProject && activeProject === g.projectKey;
   const chosen = activated || (!!pickedKey && pickedKey === g.projectKey);

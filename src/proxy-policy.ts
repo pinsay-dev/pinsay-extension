@@ -1,10 +1,10 @@
-// Which page requests the background proxies, and with whose credentials (SEC-BUG-01).
+// Which page requests the background proxies, and with whose credentials.
 //
 // Every script in the page shares the MAIN world with the widget, so the content bridge cannot tell a widget call from
 // any other page script. The background therefore decides from the request alone: only the routes and methods the
 // widget really calls are proxied, and only the widget's own routes ever carry the extension's session token.
 // Account and session routes (credential issuance, workspace switch, API keys, members, billing, settings) are never
-// reachable with that token. Source of the list: every `/api/` call in `pinsay-widget/src` (2026-11-05). A route the
+// reachable with that token. Source of the list: every `/api/` call in the widget's source (2026-11-05). A route the
 // widget starts calling must be added here, or the extension refuses it (status 0).
 
 import { proxyAuthorization } from './visitor.ts';

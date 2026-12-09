@@ -14,35 +14,35 @@ const fnBody = (src: string, name: string) => {
   return src.slice(start, ends.length ? Math.min(...ends) : undefined);
 };
 
-test('Verify & continue never waits on a site-access prompt (root cause A)', () => {
+test('Verify & continue never waits on a site-access prompt', () => {
   assert.ok(!fnBody(popup, 'renderCheckEmail').includes('permissions.request'));
 });
 
-test('render() reopens the workspace picker and the kept message (root cause B)', () => {
+test('render() reopens the workspace picker and the kept message', () => {
   const r = fnBody(popup, 'render');
   assert.ok(r.includes('state.pendingChoice'));
   assert.ok(r.includes('state.authOutcome'));
 });
 
-test('finishMagic keeps choose-workspace and session-less outcomes (root cause B)', () => {
+test('finishMagic keeps choose-workspace and session-less outcomes', () => {
   const f = fnBody(background, 'finishMagic');
   assert.ok(f.includes('SESSION_KEYS.pendingChoice'));
   assert.ok(f.includes('SESSION_KEYS.authOutcome'));
 });
 
-test('the throttle message no longer reads like an outage (root cause C)', () => {
+test('the throttle message no longer reads like an outage', () => {
   assert.ok(!/too many requests/i.test(STRINGS.throttled.en));
   assert.ok(STRINGS.throttled.en.includes('{wait}'));
   assert.ok(STRINGS.throttled.ar.includes('{wait}'));
 });
 
-test('render() poll shows a session-less outcome with its message and clears the kept copy (review finding 1)', () => {
+test('render() poll shows a session-less outcome with its message and clears the kept copy', () => {
   const r = fnBody(popup, 'render');
   assert.ok(r.includes('authOutcomeMessageKey(r.status)'));
   assert.equal((r.match(/clearAuthOutcome/g) || []).length, 2);
 });
 
-test('universal feedback card flow (T12)', () => {
+test('universal feedback card flow', () => {
   const so = fnBody(popup, 'renderSignedOut');
   assert.ok(so.includes('unclaimedEligible') && so.includes('renderUnclaimedCard'));
   const su = fnBody(popup, 'startUnclaimed');

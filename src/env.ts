@@ -1,5 +1,5 @@
 // Which browser, store build and version this copy of the extension is — sent with every activation so the
-// server can count extension use per browser/store/version (SPEC 2026-10-10 criteria 28, 33). No page data.
+// server can count extension use per browser/store/version. No page data.
 
 export type ExtBrowser = 'chrome' | 'edge' | 'firefox' | 'other-chromium';
 export type ExtStore = 'chrome-web-store' | 'edge-addons' | 'firefox-addons' | 'unpacked';
@@ -12,7 +12,7 @@ export const BUILD_STORE: ExtStore =
 
 /**
  * The browser, from User-Agent Client Hints brands when the browser has them (Chromium), else the UA string.
- * A Chrome-store build running in Edge reports `edge` (criterion 28).
+ * A Chrome-store build running in Edge reports `edge`.
  */
 export function detectBrowser(brands: readonly string[] | null | undefined, ua: string): ExtBrowser {
   const b = (brands ?? []).map((x) => x.toLowerCase());

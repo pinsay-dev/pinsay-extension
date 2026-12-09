@@ -16,7 +16,7 @@
 // Already-live guard (every store): refuses a version ≤ the recorded one in scripts/published.json
 // (committed; updated after each successful --submit — the run then prints "commit
 // scripts/published.json"), plus remote checks where the API allows. --dry-run makes no remote
-// calls. Submissions happen only under the CEO's standing approval (devops runs it).
+// calls.
 //
 // APIs (current as of 2026-10):
 //   chrome:  Chrome Web Store API v2, delegated to scripts/cws-publish.mjs (unchanged)
@@ -51,12 +51,12 @@ const run = promisify(execFile);
 
 const here = dirname(fileURLToPath(import.meta.url));
 const extRoot = resolve(here, '..');
-// --target all order, per the task.
+// --target all order.
 const ORDER = ['chrome', 'firefox', 'edge'];
 const POLL_INTERVAL_MS = 5_000;
 const POLL_TIMEOUT_MS = 5 * 60_000;
 const FETCH_TIMEOUT_MS = 10 * 60_000;
-// The Firefox short description, from brand/store-listings/browser-extension/STORE_LISTING.md § Firefox Add-ons (P2-T11).
+// The Firefox short description, from the store listing.
 const AMO_SUMMARY =
   'Click any element on a running web app, leave a comment, and your AI agent applies it to the real source.';
 
@@ -67,7 +67,7 @@ const die = (message, code = 1) => {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// A child whose output goes straight through (the task's "inherit stdio"): its errors and
+// A child whose output goes straight through: its errors and
 // dry-run details are printed by the child itself; only its exit code comes back.
 function runInherited(cmd, args, label) {
   return new Promise((resolvePromise, rejectPromise) => {
@@ -96,11 +96,11 @@ async function keychainGet(service, account) {
   }
 }
 
-// Missing Keychain entries for one target: the Edge wording is the task's set-up message; the
+// Missing Keychain entries for one target: the Edge wording is a set-up message; the
 // others name the missing accounts (never their values).
 function keychainFailure(target, missing) {
   if (target === 'edge') {
-    return 'Edge is not set up yet (Partner Center, see SPEC "What the CEO must do once")';
+    return 'Edge is not set up yet (Partner Center)';
   }
   if (target === 'chrome') {
     return `Keychain service "${KEYCHAIN.chrome.service}" is missing ${missing.join(', ')} — run npm run cws:auth.`;

@@ -19,7 +19,7 @@ test('slugifyKey caps the key at 64 characters', () => {
 });
 
 test('siteName drops www and the TLD', () => {
-  assert.equal(siteName('www.bassitedu.com'), 'bassitedu');
+  assert.equal(siteName('www.example-shop.com'), 'example-shop');
 });
 
 test('siteName keeps the middle label of a multi-part host', () => {
@@ -35,7 +35,7 @@ test('siteName names an IP host "local-app"', () => {
 });
 
 test('keyCandidates skips taken keys', () => {
-  assert.deepEqual(keyCandidates('bassitedu', ['bassitedu'], 3), ['bassitedu-2', 'bassitedu-3', 'bassitedu-4']);
+  assert.deepEqual(keyCandidates('example-shop', ['example-shop'], 3), ['example-shop-2', 'example-shop-3', 'example-shop-4']);
 });
 
 test('keyCandidates starts at the base when nothing is taken', () => {
@@ -55,12 +55,12 @@ test('defaultEnvironmentName picks local for local hosts', () => {
 });
 
 test('defaultEnvironmentName picks production otherwise', () => {
-  assert.equal(defaultEnvironmentName('bassitedu.com'), 'production');
+  assert.equal(defaultEnvironmentName('example-shop.com'), 'production');
 });
 
 test('pickEnvironment preselects the seeded prod environment for a public site', () => {
   const seeded = [{ name: 'local' }, { name: 'prod' }, { name: 'staging' }, { name: 'testing' }];
-  assert.equal(pickEnvironment(seeded, 'bassitedu.com')?.name, 'prod');
+  assert.equal(pickEnvironment(seeded, 'example-shop.com')?.name, 'prod');
 });
 
 test('pickEnvironment preselects local for a local host', () => {
@@ -88,11 +88,11 @@ test('randomTail is four base-36 characters driven by rand', () => {
 });
 
 test('generatedKeyBase slugs the name and appends the tail', () => {
-  assert.equal(generatedKeyBase('Bassit Edu', 'bassitedu.com', () => 0), 'bassit-edu-0000');
+  assert.equal(generatedKeyBase('Example Shop', 'example-shop.com', () => 0), 'example-shop-0000');
 });
 
 test('generatedKeyBase falls back to the site name', () => {
-  assert.equal(generatedKeyBase('', 'www.bassitedu.com', () => 0), 'bassitedu-0000');
+  assert.equal(generatedKeyBase('', 'www.example-shop.com', () => 0), 'example-shop-0000');
 });
 
 test('generatedKeyBase falls back to "project" when nothing is usable', () => {

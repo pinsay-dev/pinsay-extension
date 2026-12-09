@@ -76,8 +76,8 @@ test('installs once per page', () => {
 });
 
 test('match patterns: both schemes, no port, invalid hosts skipped, sorted and unique', () => {
-  assert.deepEqual(earlyCaptureMatches(['App.Fareeqy.com', 'localhost', 'app.fareeqy.com', '', 'bad host', '.x']), [
-    'http://app.fareeqy.com/*', 'http://localhost/*', 'https://app.fareeqy.com/*', 'https://localhost/*',
+  assert.deepEqual(earlyCaptureMatches(['App.Example.com', 'localhost', 'app.example.com', '', 'bad host', '.x']), [
+    'http://app.example.com/*', 'http://localhost/*', 'https://app.example.com/*', 'https://localhost/*',
   ]);
 });
 

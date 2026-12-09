@@ -52,7 +52,7 @@ export type StoredUser = {
    * returns a cross-tenant, platform-wide list for them (by design, for platform management) — so the
    * project picker must never be shown to them: it would list every tenant's projects side by side
    * (looking like duplicates) and activation always 404s regardless of which one is picked, since
-   * ProjectService.EnsureAsync explicitly refuses to resolve any project by key for a super admin.
+   * The API explicitly refuses to resolve any project by key for a super admin.
    */
   isSuperAdmin?: boolean;
   /**

@@ -1,4 +1,4 @@
-// SEC-BUG-01: page scripts share the MAIN world with the widget, so the background proxies only the widget's own
+// Page scripts share the MAIN world with the widget, so the background proxies only the widget's own
 // routes, never puts the extension's token on account/session routes, and strips credentials from what it returns.
 import { Buffer } from 'node:buffer';
 import { test } from 'node:test';

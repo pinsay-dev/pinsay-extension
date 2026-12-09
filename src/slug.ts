@@ -1,5 +1,5 @@
 // Project-key helpers for "+ Add project". Same rules as the dashboard's slugifyKey
-// (pinsay-dashboard/react/src/lib/project-utils.ts) and the API's CreateProjectValidator:
+// (the dashboard) and the API's CreateProjectValidator:
 // ^[a-z0-9-]+$, at most 64 characters. Pure: no chrome APIs, unit-tested with node:test.
 
 export const KEY_MAX_LENGTH = 64;
@@ -32,7 +32,7 @@ export function slugifyKey(name: string): string {
     .replace(/-+$/g, '');
 }
 
-/** A readable default project name for a site: "www.bassitedu.com" -> "bassitedu",
+/** A readable default project name for a site: "www.example-shop.com" -> "example-shop",
  * "app.acme.io" -> "app.acme", "localhost" -> "localhost", an IP -> "local-app". */
 export function siteName(hostname: string): string {
   const host = hostname.toLowerCase().replace(/^www\./, '');
@@ -66,7 +66,7 @@ export function defaultEnvironmentName(hostname: string): 'local' | 'production'
   return 'production';
 }
 
-// Same aliases as the API's TagFromEnvironmentName (ProjectService.cs), which decides the comment tag.
+// Same aliases as the API's TagFromEnvironmentName, which decides the comment tag.
 const ENV_ALIASES: Record<'local' | 'production', string[]> = {
   local: ['local', 'localhost', 'development', 'dev'],
   production: ['production', 'prod', 'live'],
@@ -91,7 +91,7 @@ const TAIL_ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
 
 /** Four random base-36 characters for a generated key. Keys are unique only per workspace on the
  * server and the widget finds its project by key alone, so a generated key another workspace
- * already uses would hide that workspace's live widget (2026-10-09, bassitedu.com). The popup cannot
+ * already uses would hide that workspace's live widget. The popup cannot
  * see other workspaces' keys; a random tail makes such a collision practically impossible. */
 export function randomTail(rand: () => number = Math.random): string {
   let out = '';

@@ -148,7 +148,7 @@ function projectUrls(p: any): string[] {
   return [...new Set(out)];
 }
 
-// T24b: tells the API the signed-in member is using PinSay (cancels pending reminder emails). Throttled to one per 10 min;
+// Tells the API the signed-in member is using PinSay (cancels pending reminder emails). Throttled to one per 10 min;
 // raw fetch on purpose: a failed ping (401, 403, 429, network) never clears the session and is never surfaced.
 async function noteActivity(): Promise<void> {
   try {
@@ -213,7 +213,7 @@ async function addCspBypass(tabId: number): Promise<void> {
       condition: {
         tabIds: [tabId],
         // Restrict to MAIN_FRAME only — sub-frames (including cross-origin iframes)
-        // do not need their CSP removed, and stripping them is unnecessary over-reach (3.2).
+        // do not need their CSP removed, and stripping them is unnecessary over-reach.
         resourceTypes: [
           'main_frame' as chrome.declarativeNetRequest.ResourceType,
         ],
@@ -253,7 +253,7 @@ async function deactivateAllTabs(): Promise<void> {
 // ---- activation ----------------------------------------------------------
 // Tabs waiting for their post-reload 'complete' so we inject exactly once.
 // Persisted in chrome.storage.session (not in-memory) so a terminated and
-// re-awakened MV3 service worker can still complete the injection (fix 3.1).
+// re-awakened MV3 service worker can still complete the injection.
 const SESSION_PENDING = 'pendingInject';
 
 // First activation on a site: the popup must call chrome.permissions.request (user gesture), and
@@ -372,7 +372,7 @@ async function injectInto(tabId: number, url: string, unclaimed = false): Promis
   const server = await getServer();
   // Universal capture: the popup's one-shot choice wins for this load (no project, no token, no user).
   if (unclaimed) {
-    // The CSP strip is one-shot: only the first load after "Leave feedback" loses its CSP; later loads keep theirs (security S-4).
+    // The CSP strip is one-shot: only the first load after "Leave feedback" loses its CSP; later loads keep theirs.
     try {
       await chrome.scripting.executeScript({ target: { tabId }, files: ['content-bridge.js'] });
       await chrome.scripting.executeScript({
@@ -403,8 +403,8 @@ async function injectInto(tabId: number, url: string, unclaimed = false): Promis
     });
     return;
   }
-  // Only the display name plus three non-PII facts reach the page — email and role name stay out
-  // (fix 1.3). The opaque id lets the widget mark the viewer's own comments (so the author sees the
+  // Only the display name plus three non-PII facts reach the page — email and role name stay out.
+  // The opaque id lets the widget mark the viewer's own comments (so the author sees the
   // verify buttons), isAdmin extends that to admins, isQuickAccess hides backlog actions.
   const displayName: string | undefined = user?.displayName || undefined;
   const userId: string | undefined = user?.id ? String(user.id) : undefined;
@@ -420,7 +420,7 @@ async function injectInto(tabId: number, url: string, unclaimed = false): Promis
   await chrome.scripting.executeScript({ target: { tabId }, files: ['content-bridge.js'] });
   // No environment is injected (like a plain embed without the attribute): the widget asks /capture-config, which
   // resolves the page origin against the project's environment URLs (localhost → Local). The stored per-site value was
-  // only ever the popup's 'staging' default and tagged every comment Staging (tonight fixes item 4, 2026-10-25).
+  // only ever the popup's 'staging' default and tagged every comment Staging.
   await chrome.scripting.executeScript({
     target: { tabId },
     world: 'MAIN',
@@ -624,7 +624,7 @@ async function switchWorkspace(workspaceId: string, selectionToken?: string) {
 // ---- proxied API traffic (from the page via the content bridge) ----------
 
 /**
- * Validate a page request against the route allowlist (SEC-BUG-01, see proxy-policy.ts):
+ * Validate a page request against the route allowlist (see proxy-policy.ts):
  * - origin must match the PinSay server;
  * - kind + method + path must be a route the widget really calls (JSON body checked where the route says so).
  * Returns the matched route, or null when it must be refused.
@@ -673,7 +673,7 @@ async function handleProxy(msg: Exclude<ProxyRequest, { kind: 'capture' }>): Pro
   const route = await validateProxyUrl(msg.url, 'fetch', msg.method, msg.body ?? null);
   if (!route) return blocked;
 
-  // Only the widget's own routes ever see the extension's token (SEC-BUG-01).
+  // Only the widget's own routes ever see the extension's token.
   const token = route.mode === 'extension' ? await getToken() : null;
   // Strip any Authorization header the page may have supplied; the background is
   // the sole authority on whether and which token rides the request.
@@ -698,7 +698,7 @@ async function handleProxy(msg: Exclude<ProxyRequest, { kind: 'capture' }>): Pro
   return proxyResponse(route, r);
 }
 
-// Real-pixel screenshot for the widget (SPEC 33). Only for the top frame of the tab that asked, only while that tab is
+// Real-pixel screenshot for the widget. Only for the top frame of the tab that asked, only while that tab is
 // the active tab of its window (captureVisibleTab captures whatever tab is visible), and only on a site the extension
 // is enabled for. Needs activeTab or <all_urls> at runtime; without it Chrome throws and the widget falls back to
 // snapdom.

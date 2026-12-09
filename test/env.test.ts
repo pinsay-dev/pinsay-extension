@@ -7,7 +7,7 @@ const EDGE_UA = CHROME_UA + ' Edg/141.0.0.0';
 const OPERA_UA = CHROME_UA + ' OPR/120.0.0.0';
 const FIREFOX_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:143.0) Gecko/20100101 Firefox/143.0';
 
-test('brands: Edge wins even with a Chrome-store build (criterion 28)', () => {
+test('brands: Edge wins even with a Chrome-store build', () => {
   assert.equal(detectBrowser(['Not)A;Brand', 'Chromium', 'Microsoft Edge'], EDGE_UA), 'edge');
 });
 test('brands: Google Chrome', () => {

@@ -4,7 +4,7 @@
 //
 // Passive by design: it only LISTENS for uncaught errors and unhandled promise rejections and keeps ≤ 50 in page
 // memory. It never patches console, fetch or XHR, so on a page where no widget runs nothing the page or DevTools
-// sees changes, and nothing ever leaves the page from here. The widget (pinsay-widget pagecontext.ts drainEarly)
+// sees changes, and nothing ever leaves the page from here. The PinSay widget
 // takes the entries when its capture starts, applies its redaction, look-back window and caps, and sets `done`.
 // Failed resource loads are not recorded here: their error events carry no status; the widget reads those from the
 // Performance API.

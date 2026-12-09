@@ -15,7 +15,7 @@ const w = window as unknown as { __pinsayBridgeMounted?: boolean };
 if (!w.__pinsayBridgeMounted) {
   w.__pinsayBridgeMounted = true;
   window.addEventListener('message', (e: MessageEvent) => {
-    // Reject anything that did not originate from our own page window (fix 6.1 / defense-in-depth).
+    // Reject anything that did not originate from our own page window (defense in depth).
     if (e.source !== window) return;
     if (e.origin !== window.location.origin) return;
     const d = e.data;

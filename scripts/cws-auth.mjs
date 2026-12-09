@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// One-time interactive sign-in (run by the CEO): stores the Chrome Web Store refresh token in
+// One-time interactive sign-in (run once by a maintainer): stores the Chrome Web Store refresh token in
 // the macOS Keychain. `npm run cws:auth` from extension/.
 //
 // API this pairs with: Chrome Web Store API v2 (current as of 2026-10; v1 archived October 2025).

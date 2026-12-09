@@ -1,7 +1,7 @@
 // The extension's session is a JWT kept in storage.session, which lives until the browser quits — on a Mac that is
 // often days, while the API signs tokens for 12 hours (JWT__LifetimeHours). An expired or revoked token must end the
 // extension's session: kept, it made the popup say "Could not load projects." and the proxy swap it over the token the
-// widget had just signed in with, so the widget asked to sign in again after every code (2026-10-29-widget-signin-loop).
+// widget had just signed in with, so the widget asked to sign in again after every code.
 
 /** Seconds of slack: a token this close to its `exp` is treated as expired (clock drift, request in flight). */
 export const EXPIRY_SKEW_MS = 30_000;
