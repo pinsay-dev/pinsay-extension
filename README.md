@@ -1,5 +1,7 @@
 # PinSay — Browser Extension (Chrome, Edge, Firefox · MV3)
 
+English | [العربية](README.ar.md)
+
 The browser extension of [PinSay](https://pinsay.dev): click any element of a web page, leave a comment on
 it, and let any AI coding agent apply it. The extension injects the PinSay feedback widget into **any** web
 page — including sites you don't control and can't add the `widget.js` loader to — and you **log in once**
