@@ -14,4 +14,5 @@ TypeScript, esbuild, Node 22+. No runtime dependencies.
 - The extension talks only to the server in `src/shared.ts` (`SERVER`). Keep permissions minimal; README §
   Permissions explains each one and must stay true.
 - `vendor-src/snapdom.js` is a third-party file: update it only as a whole new version, and say which in the README.
+  Keep the function around it (first and last lines): it runs in the page and may add only `window.snapdom` there.
 - Store publishing (`npm run publish`) needs maintainer credentials and is done by the maintainers only.

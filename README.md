@@ -102,7 +102,8 @@ in your app's code instead).
 
 ## Build from source
 
-`vendor-src/snapdom.js` (snapdom v2.12.9, MIT) is committed. Node 22 or later.
+`vendor-src/snapdom.js` is committed: snapdom v2.12.9 (MIT), its code unchanged, wrapped in a function so that a page
+only gets `window.snapdom` from it. Node 22 or later.
 
 ```bash
 npm ci && npm run typecheck && npm test

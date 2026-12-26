@@ -41,7 +41,7 @@ npm ci
 node build.mjs --target firefox   # → dist-firefox/ (the submitted add-on)
 \`\`\`
 
-\`vendor-src/snapdom.js\` is the bundled snapdom screenshot library (copied unchanged into
+\`vendor-src/snapdom.js\` is the bundled snapdom screenshot library, wrapped in a function (copied as it is into
 \`dist-firefox/vendor/snapdom.js\`). Other targets: \`--target chrome\` → dist/, \`--target edge\` → dist-edge/.
 `);
   // git archive paths are relative to the cwd subfolder, so this zip's root is the extension folder.
