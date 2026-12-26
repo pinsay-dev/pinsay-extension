@@ -138,6 +138,7 @@ The same notes for users are on the public page
 [pinsay.dev/docs/extension-changelog.html](https://pinsay.dev/docs/extension-changelog.html), which the popup
 footer links to.
 
+- **0.9.2** — Taking a screenshot no longer replaces names a page uses itself, such as underscore's or lodash's `_`.
 - **0.9.1** — The popup's signed-in view now shows in Arabic when PinSay is set to Arabic, and your name displays correctly in right-to-left layouts. The feedback tool also reports real activity (a comment, a click on a pin) at most once every 10 minutes, so your workspace shows when it was last used.
 - **0.9.0** — Starting your first comment from the PinSay dashboard (**Get started**) now guides you in the popup: sign in with the same account, choose the project the dashboard named, turn on PinSay for this site, then leave your comment. The dashboard can also tell that the extension is installed, in any browser.
 - **0.8.5** — Security fix: scripts on a page where PinSay is active can no longer use your PinSay sign-in for anything beyond the feedback tool's own requests. Sign-in, account, workspace, key, member and billing requests from the page never carry your session, and sign-in tokens are removed from what the page receives.
